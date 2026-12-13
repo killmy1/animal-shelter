@@ -1,0 +1,338 @@
+openapi: 3.0.3
+info:
+  title: Приют для животных — REST API
+  version: 1.0.0
+  description: |
+    API учебного проекта «Приют для животных: анкеты питомцев и заявки на усыновление».
+    Авторизация — серверная сессия (cookie `session`), выдаётся при входе/регистрации.
+    Роли: `user` (подаёт заявки) и `admin` (управляет питомцами и заявками).
+    Тестовые аккаунты: **admin / admin123**, **demo / demo123**.
+servers:
+  - url: http://127.0.0.1:5000
+tags:
+  - name: Auth
+  - name: Species
+  - name: Pets
+  - name: Applications
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Регистрация (роль user), сразу выполняет вход
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterIn'}
+      responses:
+        '201': {description: Пользователь создан, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '409': {description: Логин или email уже заняты, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Вход по логину или email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [login, password]
+              properties:
+                login: {type: string, example: admin}
+                password: {type: string, example: admin123}
+      responses:
+        '200': {description: Успешный вход, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Выход
+      responses:
+        '200': {description: OK}
+  /api/auth/me:
+    get:
+      tags: [Auth]
+      summary: Текущий пользователь
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/User'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/species:
+    get:
+      tags: [Species]
+      summary: Список видов животных
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Species'}}}}}
+    post:
+      tags: [Species]
+      summary: Добавить вид (admin)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string, example: Хорёк}}}}}
+      responses:
+        '201': {description: Создан, content: {application/json: {schema: {$ref: '#/components/schemas/Species'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {description: Вид уже существует}
+  /api/species/{id}:
+    delete:
+      tags: [Species]
+      summary: Удалить вид (admin), если к нему не привязаны питомцы
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '200': {description: Удалён}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: Есть связанные питомцы}
+  /api/pets:
+    get:
+      tags: [Pets]
+      summary: Список питомцев с поиском, фильтрами и пагинацией
+      parameters:
+        - {name: q, in: query, schema: {type: string}, description: Поиск по кличке, породе и описанию}
+        - {name: species_id, in: query, schema: {type: integer}}
+        - {name: gender, in: query, schema: {type: string, enum: [male, female]}}
+        - {name: status, in: query, schema: {type: string, enum: [available, reserved, adopted]}}
+        - {name: page, in: query, schema: {type: integer, default: 1}}
+        - {name: per_page, in: query, schema: {type: integer, default: 9, maximum: 50}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Pet'}}
+                  total: {type: integer}
+                  page: {type: integer}
+                  per_page: {type: integer}
+                  pages: {type: integer}
+        '400': {description: Некорректные параметры пагинации}
+    post:
+      tags: [Pets]
+      summary: Добавить питомца (admin)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/PetIn'}}}
+      responses:
+        '201': {description: Создан, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/pets/{id}:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      tags: [Pets]
+      summary: Карточка питомца
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Pets]
+      summary: Изменить анкету питомца (admin)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/PetIn'}}}
+      responses:
+        '200': {description: Обновлён, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Pets]
+      summary: Удалить питомца вместе с заявками (admin)
+      responses:
+        '200': {description: Удалён}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/pets/{id}/photo:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    post:
+      tags: [Pets]
+      summary: Загрузить фото питомца (admin). Формат проверяется по содержимому, максимум 5 МБ
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: {type: string, format: binary, description: 'JPG, PNG, GIF или WEBP'}
+      responses:
+        '200': {description: Фото сохранено, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '413': {description: Файл больше 5 МБ}
+    delete:
+      tags: [Pets]
+      summary: Убрать фото питомца (admin)
+      responses:
+        '200': {description: Фото удалено, content: {application/json: {schema: {$ref: '#/components/schemas/Pet'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/applications:
+    get:
+      tags: [Applications]
+      summary: Заявки (user — только свои, admin — все)
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, approved, rejected]}}
+        - {name: pet_id, in: query, schema: {type: integer}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Application'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Applications]
+      summary: Подать заявку на усыновление (user)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ApplicationIn'}}}
+      responses:
+        '201': {description: Создана, content: {application/json: {schema: {$ref: '#/components/schemas/Application'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Администратор не может подавать заявки}
+        '404': {description: Питомец не найден}
+        '409': {description: Питомец недоступен или заявка уже подана}
+  /api/applications/{id}:
+    parameters: [{$ref: '#/components/parameters/Id'}]
+    get:
+      tags: [Applications]
+      summary: Заявка по id (чужие заявки для user — 404)
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Application'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+    put:
+      tags: [Applications]
+      summary: |
+        Изменить заявку. User — поля full_name/phone/message, пока статус pending.
+        Admin — status и admin_comment. При status=approved питомец получает статус adopted,
+        остальные заявки на него отклоняются автоматически.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                full_name: {type: string}
+                phone: {type: string}
+                message: {type: string}
+                status: {type: string, enum: [pending, approved, rejected]}
+                admin_comment: {type: string}
+      responses:
+        '200': {description: Обновлена, content: {application/json: {schema: {$ref: '#/components/schemas/Application'}}}}
+        '400': {$ref: '#/components/responses/ValidationError'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Заявка уже рассмотрена}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {description: Питомец уже пристроен по другой заявке}
+    delete:
+      tags: [Applications]
+      summary: Отменить заявку (user — только pending; admin — любую)
+      responses:
+        '200': {description: Удалена}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {description: Заявка уже рассмотрена}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/stats:
+    get:
+      tags: [Pets]
+      summary: Краткая статистика приюта
+      responses:
+        '200': {description: OK}
+components:
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer}}
+  responses:
+    ValidationError:
+      description: Ошибка валидации (поле fields содержит сообщения по полям)
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Unauthorized:
+      description: Не авторизован
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    Forbidden:
+      description: Недостаточно прав
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+    NotFound:
+      description: Не найдено
+      content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string, example: Ошибка валидации}
+        fields: {type: object, additionalProperties: {type: string}, example: {name: 'Кличка: от 1 до 50 символов'}}
+    User:
+      type: object
+      properties:
+        id: {type: integer}
+        username: {type: string}
+        email: {type: string}
+        role: {type: string, enum: [user, admin]}
+    RegisterIn:
+      type: object
+      required: [username, email, password]
+      properties:
+        username: {type: string, minLength: 3, maxLength: 30, example: ivan}
+        email: {type: string, example: ivan@mail.ru}
+        password: {type: string, minLength: 6, example: secret1}
+    Species:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+    PetIn:
+      type: object
+      required: [name, species_id, gender, age_months]
+      properties:
+        name: {type: string, example: Бобик}
+        species_id: {type: integer, example: 1}
+        breed: {type: string, example: Дворняжка}
+        gender: {type: string, enum: [male, female]}
+        age_months: {type: integer, minimum: 0, maximum: 400, example: 24}
+        description: {type: string}
+        photo_url: {type: string, example: '/uploads/pet_1_ab12cd34ef.jpg', description: 'Ссылка http(s):// или путь загруженного файла /uploads/...'}
+        status: {type: string, enum: [available, reserved, adopted], default: available}
+    Pet:
+      allOf:
+        - $ref: '#/components/schemas/PetIn'
+        - type: object
+          properties:
+            id: {type: integer}
+            species_name: {type: string}
+            created_at: {type: string, format: date-time}
+    ApplicationIn:
+      type: object
+      required: [pet_id, full_name, phone]
+      properties:
+        pet_id: {type: integer, example: 1}
+        full_name: {type: string, example: Иванов Иван Иванович}
+        phone: {type: string, example: '+7 701 123 45 67'}
+        message: {type: string}
+    Application:
+      type: object
+      properties:
+        id: {type: integer}
+        pet_id: {type: integer}
+        pet_name: {type: string}
+        user_id: {type: integer}
+        username: {type: string}
+        full_name: {type: string}
+        phone: {type: string}
+        message: {type: string}
+        status: {type: string, enum: [pending, approved, rejected]}
+        admin_comment: {type: string}
+        created_at: {type: string, format: date-time}
+        updated_at: {type: string, format: date-time}

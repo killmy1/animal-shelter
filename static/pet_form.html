@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Анкета питомца — Приют «Добрые лапы»</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"></header>
+<main>
+<div id="content" class="card panel">
+  <h1>Новый питомец</h1><div id="alert"></div>
+  <form id="petform" class="form-grid" novalidate>
+    <div class="field" data-field="name"><label>Кличка *</label><input name="name" maxlength="50"><div class="err"></div></div>
+    <div class="field" data-field="species_id"><label>Вид *</label><select name="species_id"></select><div class="err"></div></div>
+    <div class="field" data-field="breed"><label>Порода</label><input name="breed" maxlength="60"><div class="err"></div></div>
+    <div class="field" data-field="gender"><label>Пол *</label><select name="gender"><option value="">— выберите —</option><option value="male">Мальчик</option><option value="female">Девочка</option></select><div class="err"></div></div>
+    <div class="field" data-field="age_months"><label>Возраст, мес. *</label><input name="age_months" type="number" min="0" max="400"><div class="err"></div></div>
+    <div class="field" data-field="status"><label>Статус</label><select name="status"><option value="available">Ищет дом</option><option value="reserved">Забронирован</option><option value="adopted">Пристроен</option></select><div class="err"></div></div>
+    <div class="field full" data-field="photo"><label>Фото с компьютера (JPG, PNG, WEBP, GIF, до 5 МБ)</label>
+      <input name="photo_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><div class="err"></div>
+      <div id="photo-box" class="row" style="margin-top:8px" hidden>
+        <div id="preview" style="width:120px;height:90px;border-radius:10px;background:#fbeadb center/cover no-repeat"></div>
+        <label style="margin:0"><input type="checkbox" name="remove_photo" style="width:auto"> убрать фото</label>
+      </div></div>
+    <div class="field full" data-field="photo_url"><label>или ссылка на фото в интернете (необязательно)</label><input name="photo_url" placeholder="https://..."><div class="err"></div></div>
+    <div class="field full" data-field="description"><label>Описание</label><textarea name="description" rows="5" maxlength="2000"></textarea><div class="err"></div></div>
+    <div class="full row"><button class="btn">Сохранить</button><a class="btn secondary" href="index.html">Отмена</a></div>
+  </form>
+</div>
+</main>
+<footer>Учебный проект · Приют для животных · Flask + SQLite</footer>
+<script src="js/common.js"></script>
+<script src="js/pet_form.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Заявки — Приют «Добрые лапы»</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"></header>
+<main>
+<h1>Заявки</h1>
+<div id="alert"></div>
+<div class="card panel" style="padding:12px;margin-bottom:16px;max-width:300px"><label>Фильтр по статусу</label>
+  <select id="fstatus"><option value="">Все</option><option value="pending">На рассмотрении</option><option value="approved">Одобрена</option><option value="rejected">Отклонена</option></select></div>
+<div id="list"></div>
+</main>
+<footer>Учебный проект · Приют для животных · Flask + SQLite</footer>
+<script src="js/common.js"></script>
+<script src="js/applications.js"></script>
+</body>
+</html>

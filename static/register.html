@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Регистрация — Приют «Добрые лапы»</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"></header>
+<main>
+<div class="card panel auth">
+  <h1>Регистрация</h1><div id="alert"></div>
+  <form data-mode="register" novalidate>
+    <div class="field" data-field="username"><label>Логин</label><input name="username" autocomplete="username"><div class="err"></div></div>
+    <div class="field" data-field="email"><label>Email</label><input name="email" type="email" autocomplete="email"><div class="err"></div></div>
+    <div class="field" data-field="password"><label>Пароль</label><input name="password" type="password" autocomplete="new-password"><div class="err"></div></div>
+    <div class="field" data-field="password2"><label>Повторите пароль</label><input name="password2" type="password" autocomplete="new-password"><div class="err"></div></div>
+    <button class="btn" style="width:100%">Создать аккаунт</button>
+  </form>
+  <p style="text-align:center;margin-bottom:0">Уже есть аккаунт? <a href="login.html">Войти</a></p>
+</div>
+</main>
+<footer>Учебный проект · Приют для животных · Flask + SQLite</footer>
+<script src="js/common.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>

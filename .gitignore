@@ -1,0 +1,4 @@
+shelter.db
+__pycache__/
+venv/
+*.pyc

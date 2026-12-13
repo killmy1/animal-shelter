@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Питомцы — Приют «Добрые лапы»</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site"></header>
+<main>
+<section class="hero"><h1 style="margin:0">Найдите нового друга</h1><p>Анкеты животных, которые ищут дом. Выберите питомца и подайте заявку на усыновление.</p></section>
+<div id="alert"></div>
+<form id="filters" class="card filters">
+  <div class="wide"><label>Поиск</label><input name="q" placeholder="Кличка, порода, описание"></div>
+  <div><label>Вид</label><select name="species_id"><option value="">Все</option></select></div>
+  <div><label>Пол</label><select name="gender"><option value="">Любой</option><option value="male">Мальчик</option><option value="female">Девочка</option></select></div>
+  <div><label>Статус</label><select name="status"><option value="">Любой</option><option value="available">Ищет дом</option><option value="reserved">Забронирован</option><option value="adopted">Пристроен</option></select></div>
+  <div class="row"><button class="btn">Найти</button><button type="reset" class="btn secondary">Сброс</button></div>
+</form>
+<p id="count" class="meta" style="color:var(--muted)"></p>
+<div id="list" class="grid"></div>
+<div id="pager" class="pager"></div>
+</main>
+<footer>Учебный проект · Приют для животных · Flask + SQLite</footer>
+<script src="js/common.js"></script>
+<script src="js/pets.js"></script>
+</body>
+</html>
