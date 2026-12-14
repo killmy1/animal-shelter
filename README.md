@@ -10,10 +10,10 @@
 |---|---|
 | Backend | Python 3.10+, Flask 3 (REST API, JSON) |
 | База данных | SQLite (стандартный модуль `sqlite3`, внешние ключи включены) |
-| Авторизация | серверные сессии (подписанная cookie), пароли — хэш `werkzeug` (PBKDF2) |
+| Авторизация | серверные сессии (подписанная cookie), пароли — хэш `werkzeug` (scrypt) |
 | Frontend | HTML5, CSS3 (адаптивная вёрстка), JavaScript (ES2020, `fetch`), без фреймворков |
 | Документация API | OpenAPI 3 + Swagger UI (`/docs.html`) |
-| Тесты | `unittest` (API), сценарий в браузере на Playwright (опционально) |
+| Тесты | unittest (автотесты API) |
 
 ## Быстрый запуск
 
